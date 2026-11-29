@@ -133,6 +133,11 @@ async function openDetail(taskId) {
       <button class="btn danger" id="delete">Delete</button>
     </div>
     <div class="row">
+      <label style="font-size:11px;color:var(--muted)">Match hint</label>
+      <input id="scan-hint" placeholder="keyword (e.g. auth)" style="flex:1;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12px" value="">
+      <input id="scan-range" placeholder="range (e.g. HEAD~5..HEAD)" style="flex:1;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12px" value="">
+    </div>
+    <div class="row">
       <label style="font-size:11px;color:var(--muted)">Repo path</label>
       <input id="repo" style="flex:1;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12px" value="${escapeHtml(t.repoPath ?? '')}" placeholder="/path/to/repo">
       <button class="btn" id="save-repo">Save repo</button>
@@ -174,7 +179,9 @@ async function openDetail(taskId) {
   content.querySelector('#scan').addEventListener('click', async () => {
     const repo = content.querySelector('#repo').value || t.repoPath;
     try {
-      const r = await api(`/api/tasks/${t.id}/scan`, { method: 'POST', body: { repoPath: repo || undefined } });
+      const hint = content.querySelector('#scan-hint').value.trim();
+      const range = content.querySelector('#scan-range').value.trim();
+      const r = await api(`/api/tasks/${t.id}/scan`, { method: 'POST', body: { repoPath: repo || undefined, hint: hint || undefined, range: range || undefined } });
       alert(`Scanned: ${r.matched} matched, ${r.attached.length} attached, ${r.skipped} skipped`);
       await loadBoard(); openDetail(t.id);
     } catch (e) { alert(e.message); }

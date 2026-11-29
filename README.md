@@ -82,7 +82,7 @@ Base URL: `http://localhost:4317`
 | PATCH | `/api/tasks/:id` | Update task (`{ title?, description?, repoPath?, columnId? }`) |
 | DELETE | `/api/tasks/:id` | Delete task |
 | POST | `/api/tasks/:id/move` | Move task (`{ columnId }`) |
-| POST | `/api/tasks/:id/scan` | Scan linked repo and attach matching commits (`{ repoPath? }`) |
+| POST | `/api/tasks/:id/scan` | Scan linked repo and attach matching commits (`{ repoPath?, hint?, range?, limit? }`). `hint` matches a keyword against commit subject/message; `range` limits to a git revision range (e.g. `HEAD~5..HEAD`). Without `hint`, matching falls back to task title/id. |
 | POST | `/api/tasks/:id/evidence` | Add evidence (`{ type: 'note'\|'log'\|'commit'\|'screenshot', ... }`; screenshots accept `filename`, `encoding: 'base64'` and base64 `content`) |
 | DELETE | `/api/tasks/:id/evidence/:evidenceId` | Delete evidence |
 | GET | `/api/tasks/:id/attachments/:file` | Stream the raw attachment file (correct content-type) |

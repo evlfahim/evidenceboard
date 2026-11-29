@@ -162,7 +162,7 @@ const server = createServer(async (req, res) => {
     const scanMatch = path.match(/^\/api\/tasks\/([^/]+)\/scan$/);
     if (scanMatch && method === 'POST') {
       const body = await readBody(req);
-      const result = attachCommitsToTask(store, scanMatch[1], body.repoPath ?? undefined);
+      const result = attachCommitsToTask(store, scanMatch[1], body.repoPath ?? undefined, { hint: body.hint, range: body.range, limit: body.limit });
       return sendJson(res, 200, result);
     }
     const evidenceMatch = path.match(/^\/api\/tasks\/([^/]+)\/evidence$/);

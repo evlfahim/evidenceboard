@@ -76,3 +76,21 @@ describe('git scanner', () => {
     expect(() => attachCommitsToTask(store, task.id)).toThrow(/repoPath/);
   });
 });
+
+describe('git scanner hint/range', () => {
+  it('matches by explicit hint keyword', () => {
+    const board = store.createBoard('B');
+    const task = store.createTask(board.id, { title: 'unrelated', repoPath: repo });
+    const res = attachCommitsToTask(store, task.id, undefined, { hint: 'session' });
+    expect(res.matched).toBe(1);
+    expect(res.attached[0].title).toBe('fix: handle empty session');
+  });
+
+  it('supports explicit commit range', () => {
+    const board = store.createBoard('B');
+    const task = store.createTask(board.id, { title: 'unrelated', repoPath: repo });
+    const res = attachCommitsToTask(store, task.id, undefined, { range: 'HEAD~1..HEAD', hint: 'session' });
+    expect(res.matched).toBe(1);
+    expect(res.attached[0].title).toBe('fix: handle empty session');
+  });
+});

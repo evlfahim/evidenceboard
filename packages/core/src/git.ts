@@ -14,6 +14,10 @@ export interface CommitInfo {
 
 export interface ScanOptions {
   limit?: number;
+  /** Keyword to match against commit subject/message (case-insensitive). */
+  hint?: string;
+  /** Explicit git revision range, e.g. "HEAD~5..HEAD" or "main..feature". */
+  range?: string;
 }
 
 const SEP = '\x1f'; // unit separator
@@ -39,8 +43,10 @@ export function isGitRepo(repoPath: string): boolean {
 
 export function listCommits(repoPath: string, opts: ScanOptions = {}): CommitInfo[] {
   const limit = opts.limit ?? 50;
+  const range = opts.range?.trim();
   const out = git(repoPath, [
     'log',
+    ...(range ? [range] : []),
     `--max-count=${limit}`,
     `--pretty=format:%H${SEP}%h${SEP}%an${SEP}%aI${SEP}%s${SEP}%B${REC}`
   ]);
@@ -92,7 +98,10 @@ export function attachCommitsToTask(
   const existingHashes = new Set(existing.map(e => String((e.meta as any)?.hash ?? '')));
 
   const commits = listCommits(repo, opts);
-  const matched = commits.filter(c => commitMatchesTask(c, task.title, task.id));
+  const hint = opts.hint?.trim().toLowerCase();
+  const matched = commits.filter(c => hint
+    ? `${c.subject}\n${c.message}`.toLowerCase().includes(hint)
+    : commitMatchesTask(c, task.title, task.id));
   const attached: EvidenceRow[] = [];
   let skipped = 0;
   const now = new Date().toISOString();
