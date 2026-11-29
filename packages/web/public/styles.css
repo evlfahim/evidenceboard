@@ -46,3 +46,6 @@ main { padding: 20px 24px; }
 .add-evidence input, .add-evidence select { background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 8px; font-size:12px; }
 .add-evidence input { flex:1; min-width:120px; }
 @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+.filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+.filters input, .filters select { background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 8px; font-size:12px; }
+.filters input[type=search] { flex:1; min-width:160px; }

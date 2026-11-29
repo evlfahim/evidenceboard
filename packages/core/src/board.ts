@@ -19,6 +19,10 @@ export interface UpdateTaskInput {
 export interface ListTasksOptions {
   columnId?: string;
   repoPath?: string;
+  query?: string;
+  evidenceType?: EvidenceRow['type'];
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export class BoardStore {
@@ -93,8 +97,25 @@ export class BoardStore {
     const params: unknown[] = [boardId];
     if (opts.columnId) { clauses.push('column_id=?'); params.push(opts.columnId); }
     if (opts.repoPath) { clauses.push('repo_path=?'); params.push(opts.repoPath); }
+    if (opts.query) { clauses.push('(title LIKE ? OR description LIKE ?)'); const q = `%${opts.query}%`; params.push(q, q); }
+    if (opts.dateFrom) { clauses.push('created_at >= ?'); params.push(opts.dateFrom); }
+    if (opts.dateTo) { clauses.push('created_at <= ?'); params.push(opts.dateTo); }
+    if (opts.evidenceType) {
+      clauses.push('EXISTS (SELECT 1 FROM evidence e WHERE e.task_id = tasks.id AND e.type = ?)');
+      params.push(opts.evidenceType);
+    }
     const sql = `SELECT * FROM tasks WHERE ${clauses.join(' AND ')} ORDER BY created_at ASC`;
     return (this.db.prepare(sql).all(...params) as any[]).map(mapTask);
+  }
+
+  listRepos(boardId: string): string[] {
+    const rows = this.db.prepare("SELECT DISTINCT repo_path FROM tasks WHERE board_id=? AND repo_path IS NOT NULL AND repo_path != '' ORDER BY repo_path ASC").all(boardId) as { repo_path: string }[];
+    return rows.map(r => r.repo_path);
+  }
+
+  listEvidenceTypes(boardId: string): EvidenceRow['type'][] {
+    const rows = this.db.prepare("SELECT DISTINCT e.type AS type FROM evidence e JOIN tasks t ON t.id = e.task_id WHERE t.board_id=? ORDER BY e.type ASC").all(boardId) as { type: EvidenceRow['type'] }[];
+    return rows.map(r => r.type);
   }
 
   updateTask(id: string, patch: UpdateTaskInput): TaskRow {

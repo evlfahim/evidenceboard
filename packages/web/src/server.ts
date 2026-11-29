@@ -75,10 +75,19 @@ const server = createServer(async (req, res) => {
     if (path === '/api/board' && method === 'GET') {
       const board = store.getBoard(defaultBoard!.id);
       const columns = store.listColumns(defaultBoard!.id);
-      const tasks = store.listTasks(defaultBoard!.id);
+      const tasks = store.listTasks(defaultBoard!.id, {
+        query: url.searchParams.get('query') ?? undefined,
+        repoPath: url.searchParams.get('repo') ?? undefined,
+        evidenceType: (url.searchParams.get('type') as any) ?? undefined,
+        dateFrom: url.searchParams.get('from') ?? undefined,
+        dateTo: url.searchParams.get('to') ?? undefined
+      });
       const evidence = new Map<string, any[]>();
       for (const t of tasks) evidence.set(t.id, store.listEvidence(t.id));
       return sendJson(res, 200, { board, columns, tasks, evidence: Object.fromEntries(evidence) });
+    }
+    if (path === '/api/filters' && method === 'GET') {
+      return sendJson(res, 200, { repos: store.listRepos(defaultBoard!.id), evidenceTypes: store.listEvidenceTypes(defaultBoard!.id) });
     }
 
     // Tasks

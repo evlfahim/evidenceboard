@@ -13,8 +13,29 @@ async function api(path, opts = {}) {
   return res.json();
 }
 
+function filterParams() {
+  const p = new URLSearchParams();
+  const q = document.getElementById('f-query').value.trim();
+  const r = document.getElementById('f-repo').value;
+  const t = document.getElementById('f-type').value;
+  const from = document.getElementById('f-from').value;
+  const to = document.getElementById('f-to').value;
+  if (q) p.set('query', q); if (r) p.set('repo', r); if (t) p.set('type', t);
+  if (from) p.set('from', from + 'T00:00:00.000Z');
+  if (to) p.set('to', to + 'T23:59:59.999Z');
+  const s = p.toString(); return s ? '?' + s : '';
+}
+
+async function loadFilters() {
+  const data = await api('/api/filters');
+  const sel = document.getElementById('f-repo');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All repos</option>' + data.repos.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+  sel.value = cur;
+}
+
 async function loadBoard() {
-  const data = await api('/api/board');
+  const data = await api('/api/board' + filterParams());
   state.board = data.board; state.columns = data.columns; state.tasks = data.tasks; state.evidence = data.evidence;
   render();
 }
@@ -172,4 +193,13 @@ document.getElementById('detail').addEventListener('click', e => {
   if (e.target.id === 'detail') { document.getElementById('detail').classList.add('hidden'); state.currentTaskId = null; }
 });
 
-loadBoard().catch(err => console.error(err));
+['f-query','f-repo','f-type','f-from','f-to'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => loadBoard());
+  document.getElementById(id).addEventListener('change', () => loadBoard());
+});
+document.getElementById('f-clear').addEventListener('click', () => {
+  ['f-query','f-repo','f-type','f-from','f-to'].forEach(id => document.getElementById(id).value = '');
+  loadBoard();
+});
+
+loadFilters().then(() => loadBoard()).catch(err => console.error(err));

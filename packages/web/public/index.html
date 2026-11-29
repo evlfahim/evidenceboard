@@ -12,6 +12,14 @@
   <div class="subtitle">Local-first task board — every task carries its proof</div>
 </header>
 <main>
+  <div id="filters" class="filters">
+    <input id="f-query" type="search" placeholder="Search title/description…">
+    <select id="f-repo"><option value="">All repos</option></select>
+    <select id="f-type"><option value="">Any evidence</option><option value="commit">commit</option><option value="screenshot">screenshot</option><option value="note">note</option><option value="log">log</option></select>
+    <input id="f-from" type="date" title="Created from">
+    <input id="f-to" type="date" title="Created to">
+    <button id="f-clear" class="btn">Clear</button>
+  </div>
   <section id="board" class="board"></section>
 </main>
 <div id="detail" class="detail hidden">
