@@ -131,4 +131,15 @@ export class BoardStore {
   listEvidence(taskId: string): EvidenceRow[] {
     return (this.db.prepare('SELECT * FROM evidence WHERE task_id=? ORDER BY created_at ASC').all(taskId) as any[]).map(mapEvidence);
   }
+
+  addEvidence(input: { id?: string; taskId: string; type: EvidenceRow['type']; title: string; content?: string; filePath?: string | null; meta?: Record<string, unknown>; createdAt?: string }): EvidenceRow {
+    const task = this.getTask(input.taskId);
+    if (!task) throw new Error(`Task not found: ${input.taskId}`);
+    const id = input.id ?? randomUUID();
+    const now = input.createdAt ?? new Date().toISOString();
+    this.db.prepare(
+      'INSERT INTO evidence(id,task_id,type,title,content,file_path,meta,created_at) VALUES (?,?,?,?,?,?,?,?)'
+    ).run(id, input.taskId, input.type, input.title, input.content ?? '', input.filePath ?? null, JSON.stringify(input.meta ?? {}), now);
+    return this.listEvidence(input.taskId).find(e => e.id === id)!;
+  }
 }

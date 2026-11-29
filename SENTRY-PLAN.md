@@ -30,7 +30,7 @@ Core logic lives in a framework-agnostic `@evidenceboard/core` package (board st
 - [x] 1. Set up repo: npm init, TypeScript, vitest, and a `core` package skeleton
 - [x] 2. Define the data model (tasks, columns, evidence items) and migrations in SQLite
 - [x] 3. Implement board CRUD API (create/move/update/delete tasks) with tests
-- [ ] 4. Add git auto-attach: scan a linked repo's commits and attach matching commits to tasks
+- [x] 4. Add git auto-attach: scan a linked repo's commits and attach matching commits to tasks
 - [ ] 5. Add evidence attachments: screenshots, notes, logs stored as files with a manifest
 - [ ] 6. Build the web UI: kanban board, task detail view with evidence timeline
 - [ ] 7. Add search/filter by evidence type, repo, and date
