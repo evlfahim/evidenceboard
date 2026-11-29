@@ -197,6 +197,26 @@ document.getElementById('detail').addEventListener('click', e => {
   document.getElementById(id).addEventListener('input', () => loadBoard());
   document.getElementById(id).addEventListener('change', () => loadBoard());
 });
+document.getElementById('btn-export').addEventListener('click', async () => {
+  const res = await fetch('/api/export');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'evidenceboard-export.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('btn-import').addEventListener('click', () => document.getElementById('import-file').click());
+document.getElementById('import-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const text = await file.text();
+  try {
+    const data = JSON.parse(text);
+    await api('/api/import', { method: 'POST', body: data });
+    alert('Board imported');
+    await loadFilters(); await loadBoard();
+  } catch (err) { alert('Import failed: ' + err.message); }
+  e.target.value = '';
+});
 document.getElementById('f-clear').addEventListener('click', () => {
   ['f-query','f-repo','f-type','f-from','f-to'].forEach(id => document.getElementById(id).value = '');
   loadBoard();

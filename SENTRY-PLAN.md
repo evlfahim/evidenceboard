@@ -34,7 +34,7 @@ Core logic lives in a framework-agnostic `@evidenceboard/core` package (board st
 - [x] 5. Add evidence attachments: screenshots, notes, logs stored as files with a manifest
 - [x] 6. Build the web UI: kanban board, task detail view with evidence timeline
 - [x] 7. Add search/filter by evidence type, repo, and date
-- [ ] 8. Implement JSON export/import for portable backups
+- [x] 8. Implement JSON export/import for portable backups
 - [ ] 9. Write the VS Code extension: open board command, link current repo, attach task to file
 - [ ] 10. Add end-to-end tests for board flow (create task -> attach evidence -> mark done)
 - [ ] 11. Write README with run instructions and plugin-wrapping guide

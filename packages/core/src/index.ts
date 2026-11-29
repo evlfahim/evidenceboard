@@ -20,6 +20,8 @@ export { BoardStore } from './board.js';
 export { EvidenceFiles } from './attachments.js';
 export type { ManifestEntry, TaskManifest } from './attachments.js';
 export { isGitRepo, listCommits, attachCommitsToTask } from './git.js';
+export { exportBoard, importBoard, EXPORT_VERSION } from './export.js';
+export type { BoardExport, ExportedTask, ExportedEvidence, ExportedAttachment, ImportResult } from './export.js';
 export type { CommitInfo, ScanOptions, AttachResult } from './git.js';
 export type { CreateTaskInput, UpdateTaskInput, ListTasksOptions } from './board.js';
 

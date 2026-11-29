@@ -26,7 +26,7 @@ function sanitize(name: string): string {
 export class EvidenceFiles {
   constructor(private readonly dataDir: string) {}
 
-  private taskDir(taskId: string): string {
+  taskDir(taskId: string): string {
     return join(this.dataDir, 'evidence', taskId);
   }
 
@@ -174,6 +174,20 @@ export class EvidenceFiles {
     this.removeEntry(taskId, evidenceId);
     store.deleteEvidence(evidenceId);
     return true;
+  }
+
+
+  writeAttachment(taskId: string, evidenceId: string, filename: string, content: Buffer | string): string {
+    const dir = this.ensureTaskDir(taskId);
+    const rel = `${evidenceId}-${sanitize(filename)}`;
+    const dest = join(dir, rel);
+    writeFileSync(dest, content);
+    return rel;
+  }
+
+
+  addManifestEntry(taskId: string, entry: ManifestEntry): void {
+    this.addEntry(taskId, entry);
   }
 
   listFiles(taskId: string): string[] {

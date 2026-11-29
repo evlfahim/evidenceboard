@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { openDatabase, BoardStore, EvidenceFiles, attachCommitsToTask, isGitRepo, listCommits } from '@evidenceboard/core';
+import { openDatabase, BoardStore, EvidenceFiles, attachCommitsToTask, isGitRepo, listCommits, exportBoard, importBoard } from '@evidenceboard/core';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const root = resolve(__dirname, '..');
@@ -88,6 +88,18 @@ const server = createServer(async (req, res) => {
     }
     if (path === '/api/filters' && method === 'GET') {
       return sendJson(res, 200, { repos: store.listRepos(defaultBoard!.id), evidenceTypes: store.listEvidenceTypes(defaultBoard!.id) });
+    }
+
+    // Export/Import
+    if (path === '/api/export' && method === 'GET') {
+      const data = exportBoard(store, files, defaultBoard!.id);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="evidenceboard-export.json"' });
+      return res.end(JSON.stringify(data, null, 2));
+    }
+    if (path === '/api/import' && method === 'POST') {
+      const body = await readBody(req);
+      const result = importBoard(store, files, body, { name: body.board?.name ?? 'Imported board' });
+      return sendJson(res, 201, { board: result.board, tasks: result.tasks, evidence: result.evidence });
     }
 
     // Tasks

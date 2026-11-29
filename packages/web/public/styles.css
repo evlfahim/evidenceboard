@@ -49,3 +49,4 @@ main { padding: 20px 24px; }
 .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
 .filters input, .filters select { background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 8px; font-size:12px; }
 .filters input[type=search] { flex:1; min-width:160px; }
+.hidden { display: none; }
