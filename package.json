@@ -1,0 +1,16 @@
+{
+  "name": "evidenceboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first task board where every task carries its proof",
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

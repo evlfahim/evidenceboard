@@ -27,7 +27,7 @@ TypeScript + Node.js, SQLite (better-sqlite3), plain web UI (no heavy framework)
 Core logic lives in a framework-agnostic `@evidenceboard/core` package (board store, git scanner, evidence manifest); the VS Code extension and the web app both consume it, so the board can be wrapped as a VS Code extension or any other plugin host by importing the core and rendering its API.
 
 ## Steps
-- [ ] 1. Set up repo: npm init, TypeScript, vitest, and a `core` package skeleton
+- [x] 1. Set up repo: npm init, TypeScript, vitest, and a `core` package skeleton
 - [ ] 2. Define the data model (tasks, columns, evidence items) and migrations in SQLite
 - [ ] 3. Implement board CRUD API (create/move/update/delete tasks) with tests
 - [ ] 4. Add git auto-attach: scan a linked repo's commits and attach matching commits to tasks
