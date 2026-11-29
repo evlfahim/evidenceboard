@@ -37,4 +37,4 @@ Core logic lives in a framework-agnostic `@evidenceboard/core` package (board st
 - [x] 8. Implement JSON export/import for portable backups
 - [x] 9. Write the VS Code extension: open board command, link current repo, attach task to file
 - [x] 10. Add end-to-end tests for board flow (create task -> attach evidence -> mark done)
-- [ ] 11. Write README with run instructions and plugin-wrapping guide
+- [x] 11. Write README with run instructions and plugin-wrapping guide
