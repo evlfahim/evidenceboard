@@ -8,7 +8,7 @@
     "start": "node dist/server.js",
     "dev": "node --experimental-strip-types src/server.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node -e \"console.log('web: no tests')\""
+    "test": "node --test test/e2e.test.mjs"
   },
   "dependencies": {
     "@evidenceboard/core": "*"
