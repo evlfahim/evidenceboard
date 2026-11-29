@@ -1,19 +1,59 @@
 # EvidenceBoard
 
-A local-first task board where every task carries its proof — commits, screenshots, notes and logs — so "done" is verifiable, not just a checkbox.
+**A local-first task board where every task carries its proof — commits, screenshots, notes and logs — so "done" is verifiable, not just a checkbox.**
 
-Generic kanban (Trello/Linear) shows *what* is done; EvidenceBoard shows *why* it is done.
+Generic kanban shows *what* is done. EvidenceBoard shows *why* it is done.
+
+![EvidenceBoard desktop screenshot](docs/screenshots/desktop.png)
+
+![EvidenceBoard mobile screenshot](docs/screenshots/mobile.png)
+
+## Why it's better
+
+| Tool | What it shows | What's missing |
+| ---- | ------------- | -------------- |
+| Trello / Linear (generic kanban) | What is done | No proof attached to the task |
+| Actual Budget | Money, not work | No task-to-evidence linkage |
+| Peach | Media metadata | No task-to-evidence linkage |
+| Polars / local-first workspaces | Context | No verifiable completion evidence |
+| **EvidenceBoard** | **What is done + why it is done** | — |
+
+Every task carries an evidence timeline: git commits auto-attached from linked repos, screenshots, notes and logs — so "done" is verifiable, not just a checkbox.
 
 ## Features
 
 - Kanban columns (backlog / doing / done) with drag-and-drop
-- Auto-attach git commits via `git log` scanning of linked repos
+- Auto-attach git commits via `git log` scanning of linked repos (with keyword hints and revision ranges)
 - Screenshot / log / note attachments stored as local files with a manifest
 - Evidence timeline per task showing why it is done
 - Local-first SQLite storage with portable JSON export/import
 - VS Code extension that opens the board and links tasks to the current repo
 - Search and filter tasks by evidence type, repo, or date
 - Offline-first: runs entirely on localhost, no accounts
+
+## Install & run
+
+Requirements: Node.js >= 20 and git (for commit auto-attach).
+
+```sh
+npm install
+npm run build
+npm start --workspace=packages/web
+```
+
+Then open http://localhost:4317
+
+Environment variables:
+
+- `PORT` — port to listen on (default `4317`)
+- `EVIDENCEBOARD_DATA` — data directory (default `packages/web/data`); holds `evidenceboard.db` and per-task attachment files
+
+## Tests
+
+```sh
+npm test            # all workspaces (core vitest + web e2e + extension vitest)
+npm run typecheck   # typecheck all workspaces
+```
 
 ## Repository layout
 
@@ -32,39 +72,6 @@ packages/
     test/e2e.test.mjs end-to-end tests (node:test)
   vscode-extension/   evidenceboard — VS Code extension
     src/extension.ts  Open Board / Link Current Repo / Attach Task to File
-```
-
-## Requirements
-
-- Node.js >= 20
-- git (for commit auto-attach)
-
-## Install & build
-
-```sh
-npm install
-npm run build
-```
-
-## Run the web app
-
-```sh
-npm run build --workspace=packages/core
-npm start --workspace=packages/web
-```
-
-Then open http://localhost:4317
-
-Environment variables:
-
-- `PORT` — port to listen on (default `4317`)
-- `EVIDENCEBOARD_DATA` — data directory (default `packages/web/data`); holds `evidenceboard.db` and per-task attachment files
-
-## Run tests
-
-```sh
-npm test            # all workspaces (core vitest + web e2e)
-npm run typecheck   # typecheck all workspaces
 ```
 
 ## Web API
@@ -109,7 +116,7 @@ Tests: `npm test --workspace=packages/vscode-extension` (vitest).
 
 Build: `npm run build --workspace=packages/vscode-extension`
 
-## Plugin-wrapping guide
+## Becoming a plugin
 
 Core logic lives in `@evidenceboard/core`, which is framework-agnostic. Any plugin host (VS Code, a desktop app, a CLI, a web app) can consume it by importing the package and rendering its API.
 
