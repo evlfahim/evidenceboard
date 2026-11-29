@@ -83,9 +83,9 @@ Base URL: `http://localhost:4317`
 | DELETE | `/api/tasks/:id` | Delete task |
 | POST | `/api/tasks/:id/move` | Move task (`{ columnId }`) |
 | POST | `/api/tasks/:id/scan` | Scan linked repo and attach matching commits (`{ repoPath? }`) |
-| POST | `/api/tasks/:id/evidence` | Add evidence (`{ type: 'note'\|'log'\|'commit'\|'screenshot', ... }`) |
+| POST | `/api/tasks/:id/evidence` | Add evidence (`{ type: 'note'\|'log'\|'commit'\|'screenshot', ... }`; screenshots accept `filename`, `encoding: 'base64'` and base64 `content`) |
 | DELETE | `/api/tasks/:id/evidence/:evidenceId` | Delete evidence |
-| GET | `/api/tasks/:id/attachments/:file` | Read an attachment file |
+| GET | `/api/tasks/:id/attachments/:file` | Stream the raw attachment file (correct content-type) |
 | GET | `/api/export` | Download portable JSON export |
 | POST | `/api/import` | Import a JSON export (creates a new board and selects it) |
 

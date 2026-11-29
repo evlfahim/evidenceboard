@@ -1,8 +1,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
 import { openDatabase, BoardStore, EvidenceFiles, attachCommitsToTask, isGitRepo, listCommits, exportBoard, importBoard } from '@evidenceboard/core';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
@@ -174,7 +175,15 @@ const server = createServer(async (req, res) => {
       else if (body.type === 'commit') {
         ev = store.addEvidence({ taskId, type: 'commit', title: body.title ?? 'Commit', content: body.content ?? '', meta: body.meta ?? {} });
       } else if (body.type === 'screenshot') {
-        ev = store.addEvidence({ taskId, type: 'screenshot', title: body.title ?? 'Screenshot', content: body.content ?? '', meta: body.meta ?? {} });
+        const filename = body.filename ?? 'screenshot.png';
+        const tmp = join(dataDir, `.tmp-${randomUUID()}-${filename}`);
+        if (body.encoding === 'base64') writeFileSync(tmp, Buffer.from(body.content ?? '', 'base64'));
+        else writeFileSync(tmp, body.content ?? '');
+        try {
+          ev = files.attachScreenshot(store, taskId, tmp, body.title);
+        } finally {
+          try { unlinkSync(tmp); } catch { /* ignore */ }
+        }
       } else return sendError(res, 400, 'Unknown evidence type');
       return sendJson(res, 201, ev);
     }
@@ -188,8 +197,11 @@ const server = createServer(async (req, res) => {
     const attachmentMatch = path.match(/^\/api\/tasks\/([^/]+)\/attachments\/([^/]+)$/);
     if (attachmentMatch && method === 'GET') {
       try {
-        const content = files.readAttachment(attachmentMatch[1], attachmentMatch[2]);
-        return sendJson(res, 200, { content });
+        const p = files.resolvePath(attachmentMatch[1], attachmentMatch[2]);
+        const ext = extname(p).toLowerCase();
+        const data = readFileSync(p);
+        res.writeHead(200, { 'Content-Type': MIME[ext] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+        return res.end(data);
       } catch (e: any) { return sendError(res, 404, e.message); }
     }
 

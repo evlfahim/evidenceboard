@@ -107,3 +107,21 @@ test('search/filter endpoint works', async () => {
   assert.ok(Array.isArray(res.body.repos));
   assert.ok(Array.isArray(res.body.evidenceTypes));
 });
+
+test('screenshot evidence writes a file and raw attachment is served', async () => {
+  const create = await api('/api/tasks', { method: 'POST', body: JSON.stringify({ title: 'Screenshot task' }) });
+  const task = create.body;
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+  const shot = await api(`/api/tasks/${task.id}/evidence`, { method: 'POST', body: JSON.stringify({ type: 'screenshot', title: 'Shot', filename: 'shot.png', encoding: 'base64', content: png.toString('base64') }) });
+  assert.equal(shot.status, 201);
+  assert.equal(shot.body.type, 'screenshot');
+  assert.ok(shot.body.filePath, 'screenshot has filePath');
+
+  const res = await fetch(base + `/api/tasks/${task.id}/attachments/${shot.body.id}`);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type') ?? '', /image\/png/);
+  const buf = Buffer.from(await res.arrayBuffer());
+  assert.deepEqual(buf, png);
+
+  await api(`/api/tasks/${task.id}`, { method: 'DELETE' });
+});
