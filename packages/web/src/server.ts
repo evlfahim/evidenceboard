@@ -85,6 +85,10 @@ const server = createServer(async (req, res) => {
 
     if (!path.startsWith('/api/')) return serveStatic(req, res, path);
 
+    if (path === '/api/health' && method === 'GET') {
+      return sendJson(res, 200, { ok: true, version: '0.1.0' });
+    }
+
     // Boards
     if (path === '/api/boards' && method === 'GET') {
       return sendJson(res, 200, { boards: store.listBoards(), activeId: getActiveBoardId(req, url) });

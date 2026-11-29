@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { join } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { checkServer, healthUrl, boardUrl } from './server-check.js';
 
 type Core = typeof import('@evidenceboard/core');
 
@@ -39,14 +40,16 @@ async function openBoard() {
   const { board } = await getStore();
   const cfg = vscode.workspace.getConfiguration('evidenceboard');
   const port = cfg.get<number>('webPort', 4317);
-  const url = vscode.Uri.parse(`http://localhost:${port}`);
-  // Try to open the running web UI; if not running, start it.
-  try {
-    await vscode.env.openExternal(url);
-  } catch { /* fall through */ }
-  vscode.window.showInformationMessage(
-    `EvidenceBoard: board "${board.name}" — start the web UI with: npm run start -w @evidenceboard/web`
-  );
+  const url = vscode.Uri.parse(boardUrl(port));
+  const check = await checkServer(healthUrl(port));
+  if (!check.ok) {
+    vscode.window.showErrorMessage(
+      `EvidenceBoard: web UI is not reachable at ${boardUrl(port)} (${check.error ?? `HTTP ${check.status}`}). Start it with: npm run start -w @evidenceboard/web`
+    );
+    return;
+  }
+  await vscode.env.openExternal(url);
+  vscode.window.showInformationMessage(`EvidenceBoard: opened board "${board.name}"`);
 }
 
 async function linkCurrentRepo() {

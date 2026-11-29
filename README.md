@@ -73,6 +73,7 @@ Base URL: `http://localhost:4317`
 
 | Method | Path | Description |
 | ------ | ---- | ----------- |
+| GET | `/api/health` | Liveness check `{ ok: true }` |
 | GET | `/api/boards` | List boards + active board id |
 | POST | `/api/boards/:id/select` | Set the active board |
 | GET | `/api/board` | Board + columns + tasks (supports `query`, `repo`, `type`, `from`, `to` query params) |
@@ -95,13 +96,16 @@ Active board is resolved from the `X-Board-Id` header or `?board=<id>` query par
 
 Commands (via Command Palette):
 
-- `EvidenceBoard: Open Board` — opens the web UI in the browser
+- `EvidenceBoard: Open Board` — checks `/api/health` on the configured port (default 4317) and opens the web UI only if reachable; otherwise shows an error with the start command
 - `EvidenceBoard: Link Current Repo` — links the current workspace repo to a task
 - `EvidenceBoard: Attach Task to File` — attaches the active file as a note evidence
 
 Settings:
 
 - `evidenceboard.dataDir` — data directory (default `<workspace>/.evidenceboard`)
+- `evidenceboard.webPort` — web UI port (default `4317`)
+
+Tests: `npm test --workspace=packages/vscode-extension` (vitest).
 
 Build: `npm run build --workspace=packages/vscode-extension`
 

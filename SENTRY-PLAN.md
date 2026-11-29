@@ -41,4 +41,4 @@ Core logic lives in a framework-agnostic `@evidenceboard/core` package (board st
 - [x] 12. Add board list/switch endpoint and make the UI and API resolve the active board dynamically so imported boards are visible and selectable
 - [x] 13. Make POST /api/tasks/:id/evidence for screenshots write a file and manifest entry (reuse core attachScreenshot) and return the raw file from /attachments/:file with correct content-type
 - [x] 14. Add a commit-match hint (e.g. task title/keyword or explicit commit range) to the scan API and UI so auto-attach is triggerable
-- [ ] 15. Add VS Code extension tests and verify the server is reachable before opening the browser, with a clear error if not
+- [x] 15. Add VS Code extension tests and verify the server is reachable before opening the browser, with a clear error if not

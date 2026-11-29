@@ -37,7 +37,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node -e \"console.log('vscode-extension: no tests')\""
+    "test": "vitest run"
   },
   "dependencies": {
     "@evidenceboard/core": "*"
@@ -45,6 +45,7 @@
   "devDependencies": {
     "@types/vscode": "^1.85.0",
     "@types/node": "^26.6.11",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
   }
 }
