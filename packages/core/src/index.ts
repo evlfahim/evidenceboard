@@ -16,6 +16,9 @@ export function createBoard(name: string): Board {
   };
 }
 
+export { BoardStore } from './board.js';
+export type { CreateTaskInput, UpdateTaskInput, ListTasksOptions } from './board.js';
+
 export { MIGRATIONS } from './schema.js';
 export type { Migration } from './schema.js';
 export {
