@@ -73,6 +73,8 @@ Base URL: `http://localhost:4317`
 
 | Method | Path | Description |
 | ------ | ---- | ----------- |
+| GET | `/api/boards` | List boards + active board id |
+| POST | `/api/boards/:id/select` | Set the active board |
 | GET | `/api/board` | Board + columns + tasks (supports `query`, `repo`, `type`, `from`, `to` query params) |
 | GET | `/api/filters` | Distinct repos and evidence types for filter dropdowns |
 | POST | `/api/tasks` | Create task (`{ title, description?, repoPath?, columnId? }`) |
@@ -85,7 +87,9 @@ Base URL: `http://localhost:4317`
 | DELETE | `/api/tasks/:id/evidence/:evidenceId` | Delete evidence |
 | GET | `/api/tasks/:id/attachments/:file` | Read an attachment file |
 | GET | `/api/export` | Download portable JSON export |
-| POST | `/api/import` | Import a JSON export (creates a new board) |
+| POST | `/api/import` | Import a JSON export (creates a new board and selects it) |
+
+Active board is resolved from the `X-Board-Id` header or `?board=<id>` query param; otherwise the server's active board (set via `/api/boards/:id/select` or import).
 
 ## VS Code extension
 

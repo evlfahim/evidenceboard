@@ -1,9 +1,11 @@
-const state = { board: null, columns: [], tasks: [], evidence: {}, currentTaskId: null };
+const state = { board: null, columns: [], tasks: [], evidence: {}, currentTaskId: null, boardId: localStorage.getItem('eb-board') || null };
 
 async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (state.boardId) headers['X-Board-Id'] = state.boardId;
   const res = await fetch(path, {
     ...opts,
-    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    headers,
     body: opts.body ? JSON.stringify(opts.body) : undefined
   });
   if (!res.ok) {
@@ -24,6 +26,16 @@ function filterParams() {
   if (from) p.set('from', from + 'T00:00:00.000Z');
   if (to) p.set('to', to + 'T23:59:59.999Z');
   const s = p.toString(); return s ? '?' + s : '';
+}
+
+async function loadBoards() {
+  const data = await api('/api/boards');
+  const sel = document.getElementById('board-select');
+  sel.innerHTML = data.boards.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+  const active = state.boardId && data.boards.some(b => b.id === state.boardId) ? state.boardId : data.activeId;
+  state.boardId = active;
+  sel.value = active;
+  localStorage.setItem('eb-board', active);
 }
 
 async function loadFilters() {
@@ -211,15 +223,25 @@ document.getElementById('import-file').addEventListener('change', async (e) => {
   const text = await file.text();
   try {
     const data = JSON.parse(text);
-    await api('/api/import', { method: 'POST', body: data });
+    const res = await api('/api/import', { method: 'POST', body: data });
     alert('Board imported');
-    await loadFilters(); await loadBoard();
+    state.boardId = res.board.id;
+    localStorage.setItem('eb-board', state.boardId);
+    await loadBoards(); await loadFilters(); await loadBoard();
   } catch (err) { alert('Import failed: ' + err.message); }
   e.target.value = '';
+});
+document.getElementById('board-select').addEventListener('change', async (e) => {
+  state.boardId = e.target.value;
+  localStorage.setItem('eb-board', state.boardId);
+  await api(`/api/boards/${state.boardId}/select`, { method: 'POST' }).catch(() => {});
+  state.currentTaskId = null;
+  document.getElementById('detail').classList.add('hidden');
+  await loadFilters(); await loadBoard();
 });
 document.getElementById('f-clear').addEventListener('click', () => {
   ['f-query','f-repo','f-type','f-from','f-to'].forEach(id => document.getElementById(id).value = '');
   loadBoard();
 });
 
-loadFilters().then(() => loadBoard()).catch(err => console.error(err));
+loadBoards().then(() => loadFilters()).then(() => loadBoard()).catch(err => console.error(err));
