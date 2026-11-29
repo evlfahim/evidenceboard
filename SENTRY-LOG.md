@@ -1,0 +1,1 @@
+- 2026-11-30 02:41 Step 1 done: Set up EvidenceBoard repo: npm workspaces monorepo with packages/core (@evidenceboard/core) skeleton. TypeScript (NodeNext, strict), vitest, @types/node; core exports CORE_VERSION and createBoard with a smoke test. Root scripts: build/test/typecheck across workspaces. Verified: typecheck, build (dist output), and 2 vitest tests all pass.

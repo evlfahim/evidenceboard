@@ -15,3 +15,13 @@ export function createBoard(name: string): Board {
     createdAt: new Date().toISOString()
   };
 }
+
+export { MIGRATIONS } from './schema.js';
+export type { Migration } from './schema.js';
+export {
+  openDatabase, migrate,
+  mapBoard, mapColumn, mapTask, mapEvidence
+} from './db.js';
+export type {
+  BoardRow, ColumnRow, TaskRow, EvidenceRow, EvidenceType, ColumnKind
+} from './db.js';
