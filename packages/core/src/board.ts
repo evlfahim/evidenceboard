@@ -128,6 +128,11 @@ export class BoardStore {
     return res.changes > 0;
   }
 
+  deleteEvidence(id: string): boolean {
+    const res = this.db.prepare('DELETE FROM evidence WHERE id=?').run(id);
+    return res.changes > 0;
+  }
+
   listEvidence(taskId: string): EvidenceRow[] {
     return (this.db.prepare('SELECT * FROM evidence WHERE task_id=? ORDER BY created_at ASC').all(taskId) as any[]).map(mapEvidence);
   }

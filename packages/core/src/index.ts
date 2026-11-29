@@ -17,6 +17,8 @@ export function createBoard(name: string): Board {
 }
 
 export { BoardStore } from './board.js';
+export { EvidenceFiles } from './attachments.js';
+export type { ManifestEntry, TaskManifest } from './attachments.js';
 export { isGitRepo, listCommits, attachCommitsToTask } from './git.js';
 export type { CommitInfo, ScanOptions, AttachResult } from './git.js';
 export type { CreateTaskInput, UpdateTaskInput, ListTasksOptions } from './board.js';
